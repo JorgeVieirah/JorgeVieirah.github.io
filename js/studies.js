@@ -137,16 +137,17 @@
           applied: { label: t('Repositório da pesquisa', 'Research repository'), href: GH + 'pibiti-pibid-osc' }
         },
         {
-          id: 'pos-ia', file: 'proximo-pos-ia.md', status: 'next',
-          title: t('Pós-graduação em IA', 'Postgraduate studies in AI'),
-          issuer: t('em definição', 'to be defined'), date: t('2027', '2027'),
-          summary: t('Próximo passo: aprofundar machine learning e colocar modelos em produção.',
-                     'Next step: going deeper into machine learning and putting models into production.'),
+          id: 'proximo-ia', file: 'proximos-passos.md', status: 'next',
+          title: t('Próximos passos em IA', 'Next steps in AI'),
+          issuer: t('em planejamento', 'in planning'), date: t('contínuo', 'ongoing'),
+          summary: t('Aprofundar os conhecimentos na área e aplicar em projetos reais, unindo IA e segurança.',
+                     'Deepen my knowledge in the field and apply it to real projects, bringing AI and security together.'),
           topics: [
-            [t('Machine learning', 'Machine learning'), t('Modelos supervisionados e não supervisionados.', 'Supervised and unsupervised models.')],
-            [t('MLOps', 'MLOps'), t('Versionar, implantar e monitorar modelos.', 'Versioning, deploying and monitoring models.')]
+            [t('Machine learning', 'Machine learning'), t('Ir além do básico: modelos, validação e métricas.', 'Going beyond the basics: models, validation and metrics.')],
+            [t('MLOps', 'MLOps'), t('Colocar modelos para rodar de verdade e monitorá-los.', 'Running models for real and monitoring them.')],
+            [t('Projetos aplicados', 'Applied projects'), t('Transformar o que estudo em ferramentas úteis.', 'Turning what I study into useful tools.')]
           ],
-          tools: ['MLOps', 'Cloud']
+          tools: ['Python', 'MLOps']
         }
       ]
     },
@@ -215,14 +216,13 @@
 
   function renderStats() {
     const all = TRACKS.flatMap(tr => tr.stages);
-    const certs = 5; // Google (profissional), Cisco ×2, SENAI, Voitto
     const items = [
-      [certs, lang === 'en' ? 'certificates' : 'certificados'],
+      [5, lang === 'en' ? 'certificates' : 'certificados'],
       [9, lang === 'en' ? 'Google courses' : 'cursos Google'],
-      [TRACKS.length, lang === 'en' ? 'study tracks' : 'trilhas'],
+      [TRACKS.length, lang === 'en' ? 'study tracks' : 'trilhas de estudo'],
       [all.filter(s => s.status === 'doing').length, lang === 'en' ? 'in progress' : 'em andamento']
     ];
-    stats.innerHTML = items.map(([n, l]) => `<div class="st-stat"><b>${n}</b><span>${l}</span></div>`).join('');
+    stats.innerHTML = items.map(([n, l]) => `<span><b>${n}</b>${l}</span>`).join('');
   }
 
   function renderTabs() {
@@ -234,49 +234,43 @@
     $('stPromptTrack').textContent = TRACKS[current].id + '/';
   }
 
+  const HASH = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).slice(0, 7).padStart(7, '0'); };
+
   function renderPanel() {
     const tr = TRACKS[current];
     flat = tr.stages;
+    const n = tr.stages.length;
     const done = tr.stages.filter(s => s.status === 'done').length;
     const doing = tr.stages.filter(s => s.status === 'doing').length;
-    const bar = tr.stages.map(s => `<i class="seg ${s.status}"></i>`).join('');
     const sum = lang === 'en'
-      ? `${tr.stages.length} stages · ${done} completed${doing ? ` · ${doing} in progress` : ''}`
-      : `${tr.stages.length} etapas · ${done} concluídas${doing ? ` · ${doing} em andamento` : ''}`;
+      ? `${n} stages · ${done} completed${doing ? ` · ${doing} in progress` : ''}`
+      : `${n} etapas · ${done} concluídas${doing ? ` · ${doing} em andamento` : ''}`;
 
     const rows = tr.stages.map((s, i) => {
-      const half = Math.ceil(s.topics.length / 2);
-      const chip = (tp, k) => `<button class="st-chip" data-s="${i}" data-k="${k}">${esc(L(tp[0]))}</button>`;
-      const left = s.topics.slice(0, half).map((tp, k) => chip(tp, k)).join('');
-      const right = s.topics.slice(half).map((tp, k) => chip(tp, k + half)).join('');
-      const badge = s.badge ? `<img src="${s.badge}" alt="" loading="lazy">` : `<span class="st-num">${String(i + 1).padStart(2, '0')}</span>`;
-      const applied = s.applied ? `
-        <a class="st-applied" href="${s.applied.href}" ${s.applied.href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>
-          <span class="st-flask">${FLASK}</span>
-          <span><small>${lang === 'en' ? 'put into practice' : 'aplicado em'}</small>${esc(L(s.applied.label))}</span><span class="st-go">›</span>
-        </a>` : '';
+      const tags = s.topics.map((tp, k) => `<li><button class="st-chip" data-s="${i}" data-k="${k}">${esc(L(tp[0]))}</button></li>`).join('');
+      const ext = s.applied && s.applied.href.startsWith('http') ? 'target="_blank" rel="noopener"' : '';
+      const applied = s.applied ? `<a class="st-applied" href="${s.applied.href}" ${ext}>↳ ${lang === 'en' ? 'applied in' : 'aplicado em'} <b>${esc(L(s.applied.label))}</b> <span class="arr">→</span></a>` : '';
+      const badge = s.badge ? `<img src="${s.badge}" alt="" loading="lazy">` : '';
       return `
-        <li class="st-row" style="--i:${i}">
-          <div class="st-side l">${left}</div>
-          <button class="st-node ${s.status}" data-s="${i}">
-            <span class="st-badge">${badge}</span>
-            <span class="st-node-txt">
-              <span class="st-node-title">${esc(L(s.title))}</span>
-              <span class="st-node-meta">${esc(L(s.issuer))} · ${esc(L(s.date))}</span>
-              <span class="st-state"><i>${STATUS[s.status].mark}</i>${STATUS[s.status][lang]}</span>
-            </span>
-            <span class="st-go">›</span>
-          </button>
-          <div class="st-side r">${right}</div>
+        <li class="st-item ${s.status}" style="--i:${i}">
+          <span class="st-dot" aria-hidden="true"></span>
+          <div class="st-line1">
+            <span class="st-hash">${HASH(s.id)}</span>
+            <button class="st-title" data-s="${i}">${esc(L(s.title))}</button>
+            <span class="st-state"><i>${STATUS[s.status].mark}</i>${STATUS[s.status][lang]}</span>
+          </div>
+          <div class="st-meta">${badge}${esc(L(s.issuer))} · ${esc(L(s.date))}</div>
+          <p class="st-desc">${esc(L(s.summary))}</p>
+          <ul class="st-tags">${tags}</ul>
           ${applied}
         </li>`;
     }).join('');
 
     panel.innerHTML = `
       <div class="st-head">
-        <h3><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[tr.icon]}</svg>${esc(L(tr.title))}</h3>
+        <h3>${esc(L(tr.title))}</h3>
         <p>${esc(L(tr.desc))}</p>
-        <div class="st-bar">${bar}</div>
+        <div class="st-bar"><i class="doing" style="--p2:${(done + doing) / n * 100}%"></i><i style="--p:${done / n * 100}%"></i></div>
         <div class="st-sum">${sum}</div>
       </div>
       <ol class="st-map">${rows}</ol>`;
@@ -343,7 +337,7 @@
     renderTabs(); renderPanel(); tabsEl.querySelector('.on').focus();
   });
   panel.addEventListener('click', e => {
-    const n = e.target.closest('.st-node, .st-chip'); if (!n) return;
+    const n = e.target.closest('.st-title, .st-chip'); if (!n) return;
     openModal(+n.dataset.s, n.dataset.k !== undefined ? +n.dataset.k : -1);
   });
   modal.addEventListener('click', e => {
@@ -357,6 +351,15 @@
     if (e.key === 'Escape') closeModal();
     if (e.key === 'ArrowRight') $('stmNext').click();
     if (e.key === 'ArrowLeft') $('stmPrev').click();
+  });
+
+  // seletor temporário de estilo (só para a prévia)
+  const vsel = $('stVariant'), sec = document.getElementById('certificacoes');
+  if (vsel) vsel.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    sec.dataset.st = b.dataset.v;
+    vsel.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    renderPanel();
   });
 
   document.addEventListener('langchange', e => { lang = e.detail === 'en' ? 'en' : 'pt'; renderAll(); });
