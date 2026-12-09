@@ -42,7 +42,7 @@
                 <a href="#pesquisa" data-en="research">pesquisa</a>
                 <a href="#experiencia" data-en="experience">experiencia</a>
                 <a href="#projetos" data-en="projects">projetos</a>
-                <a href="#certificacoes" data-en="certifications">certificacoes</a>
+                <a href="#certificacoes" data-en="studies">estudos</a>
                 <a href="#terminal" data-en="terminal">terminal</a>
                 <a href="#contato" data-en="contact">contato</a>
             </nav>
@@ -481,50 +481,40 @@
         </div>
     </section>
 
-    <!-- ======================= CERTIFICAÇÕES ======================= -->
-    <section class="certs reveal" id="certificacoes">
+    <!-- ======================= ESTUDOS & CERTIFICAÇÕES ======================= -->
+    <section class="studies reveal" id="certificacoes">
         <div class="wrap">
             <div class="sec-head">
-                <span class="sec-tag" data-en="05 — credentials">05 — credenciais</span>
-                <h2 class="sec-title" data-en="Certifications">Certificações</h2>
-                <p class="sec-sub" data-en="cat certificates.log — completed tracks in security and networking.">cat certificados.log — trilhas concluídas em segurança e redes.</p>
+                <span class="sec-tag" data-en="05 — studies">05 — estudos</span>
+                <h2 class="sec-title" data-en="What I studied — and where I already put it to use.">O que estudei — e onde já coloquei em prática.</h2>
+                <p class="sec-sub" data-en="My study map in security, AI and the foundations. Click a stage or a topic to see what I learned, the tools and where I applied it.">Meu mapa de estudos em segurança, IA e base de desenvolvimento. Clique numa etapa ou tópico para ver o que aprendi, as ferramentas e onde apliquei.</p>
             </div>
 
-            <div class="cert-grid stagger">
-                <div class="cert-card">
-                    <div class="cert-top">
-                        <div class="cert-badge">
-                            <img src="assets/img/google-cyber.png" alt="Insígnia Google Cybersecurity">
-                        </div>
-                        <span class="cert-status" data-en="verified">verificado</span>
-                    </div>
-                    <h3>Google Cybersecurity Professional Certificate</h3>
-                    <div class="cert-issuer">Google — Coursera</div>
-                    <div class="cert-meta"><span data-en="professional certificate">certificado profissional</span><span>2026</span></div>
-                </div>
+            <div class="st-stats" id="stStats"></div>
 
-                <div class="cert-card">
-                    <div class="cert-top">
-                        <div class="cert-badge">
-                            <img src="assets/img/cisco-hacker.png" alt="Insígnia Cisco Ethical Hacker">
-                        </div>
-                        <span class="cert-status" data-en="verified">verificado</span>
-                    </div>
-                    <h3>Ethical Hacker</h3>
-                    <div class="cert-issuer">Cisco Networking Academy</div>
-                    <div class="cert-meta"><span data-en="badge + certificate">insígnia + certificado</span><span>2026</span></div>
-                </div>
+            <div class="st-shell">
+                <div class="st-prompt"><span class="green">jorge@portfolio</span>:<span class="violet">~/estudos</span>$ ls <span id="stPromptTrack">seguranca/</span><span class="caret-sm"></span></div>
+                <div class="st-tabs" role="tablist" id="stTabs"></div>
+                <ul class="st-legend" id="stLegend"></ul>
+                <div class="st-panel" id="stPanel" role="tabpanel"></div>
+            </div>
+        </div>
 
-                <div class="cert-card">
-                    <div class="cert-top">
-                        <div class="cert-badge">
-                            <img src="assets/img/cisco-intro.png" alt="Insígnia Cisco Introduction to Cybersecurity">
-                        </div>
-                        <span class="cert-status" data-en="verified">verificado</span>
-                    </div>
-                    <h3>Introduction to Cybersecurity</h3>
-                    <div class="cert-issuer">Cisco Networking Academy</div>
-                    <div class="cert-meta"><span data-en="certificate">certificado</span><span>2026</span></div>
+        <div class="st-modal" id="stModal" hidden>
+            <div class="st-backdrop" data-close></div>
+            <div class="st-win" role="dialog" aria-modal="true" aria-labelledby="stmTitle">
+                <div class="pc-bar">
+                    <span class="dot r" style="width:8px;height:8px;"></span>
+                    <span class="dot y" style="width:8px;height:8px;"></span>
+                    <span class="dot g" style="width:8px;height:8px;"></span>
+                    <span class="f" id="stmFile">curso.md</span>
+                    <button class="st-x" data-close aria-label="Fechar" data-en-aria="Close">&times;</button>
+                </div>
+                <div class="st-body" id="stmBody"></div>
+                <div class="st-nav">
+                    <button class="ctrl-btn st-prev" id="stmPrev">&larr; <span data-en="previous">anterior</span></button>
+                    <span id="stmCount">1 / 1</span>
+                    <button class="ctrl-btn st-next" id="stmNext"><span data-en="next">próximo</span> &rarr;</button>
                 </div>
             </div>
         </div>
@@ -620,6 +610,7 @@
 
     <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">↑</button>
 
+    <script src="js/studies.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

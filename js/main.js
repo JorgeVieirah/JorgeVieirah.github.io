@@ -82,6 +82,7 @@ function applyLang(newLang) {
   glitchEls.forEach(resetGlitchWord);
   rIndex = 0; cIndex = 0; deleting = false;
   store.set('jv-lang', lang);
+  document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
 }
 
 document.getElementById('langToggle').addEventListener('click', () => applyLang(lang === 'pt' ? 'en' : 'pt'));
@@ -363,7 +364,7 @@ const WORD_PAIRS = [
 const pairMap = new Map();
 WORD_PAIRS.forEach(([pt, en]) => { if (pt !== en) { pairMap.set(pt, en); pairMap.set(en, pt); } });
 const AMBIENT_SEL = 'section p, section li, .pc-val, .nf-val, .sec-sub, .ci-value';
-const AMBIENT_SKIP = '#termBody, .term-live, .glitch, .glitch-name, .wglitch, button, input, script, .roadmap-steps';
+const AMBIENT_SKIP = '.st-modal, .studies, #termBody, .term-live, .glitch, .glitch-name, .wglitch, button, input, script, .roadmap-steps';
 let ambientBusy = false;
 
 function matchCase(src, word) {
