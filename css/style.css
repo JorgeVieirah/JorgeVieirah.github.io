@@ -1214,7 +1214,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .st-chip { background: none; border: 0; padding: 2px 0; cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--text-dim); transition: color .2s; }
 .st-chip::before { content: '#'; color: var(--green-dim); margin-right: 1px; }
 .st-chip:hover { color: var(--green); }
-.st-applied { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--violet); text-decoration: none; }
+.st-applied { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--violet); text-decoration: none; }
 .st-applied b { font-weight: 500; color: var(--strong); border-bottom: 1px dashed var(--violet); }
 .st-applied:hover b { color: var(--violet); }
 .st-applied .arr { transition: transform .2s; } .st-applied:hover .arr { transform: translateX(3px); }
