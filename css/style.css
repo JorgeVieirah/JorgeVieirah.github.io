@@ -1339,3 +1339,48 @@ body.st-lock { overflow: hidden; }
   .st-item > :not(.st-dot) { opacity: 1 !important; animation: none !important; }
   .st-item::after { width: 18px; animation: none !important; }
 }
+
+/* ============================================================
+   MOVIMENTO — entrada e saída de todos os elementos ao rolar
+   (usa opacity, translate, scale e filter para não brigar com
+   os efeitos que já usam transform, como a inclinação dos cards)
+   ============================================================ */
+.reveal { opacity: 1; transform: none; }
+.stagger > * { opacity: 1; transform: none; }
+html.motion [data-m] {
+  transition: opacity .7s ease var(--md, 0ms), translate .85s cubic-bezier(.2,.7,.2,1) var(--md, 0ms),
+              scale .85s cubic-bezier(.2,.7,.2,1) var(--md, 0ms), filter .7s ease var(--md, 0ms);
+}
+html.motion .proj-card[data-m] {
+  transition: transform .25s ease, border-color .3s ease, box-shadow .3s ease, opacity .7s ease var(--md, 0ms),
+              translate .85s cubic-bezier(.2,.7,.2,1) var(--md, 0ms), scale .85s cubic-bezier(.2,.7,.2,1) var(--md, 0ms), filter .7s ease var(--md, 0ms);
+}
+html.motion [data-m]:not(.m-in) { opacity: 0; filter: blur(5px); transition-delay: 0ms; }
+html.motion [data-m="up"]:not(.m-in)    { translate: 0 28px; }
+html.motion [data-m="left"]:not(.m-in)  { translate: -40px 0; }
+html.motion [data-m="right"]:not(.m-in) { translate: 40px 0; }
+html.motion [data-m="zoom"]:not(.m-in)  { scale: .94; translate: 0 20px; }
+html.motion [data-m].m-above:not(.m-in) { translate: 0 -28px; }
+html.motion [data-m="zoom"].m-above:not(.m-in) { scale: .96; }
+
+/* ============================================================
+   FUNDO CIRCUITO
+   ============================================================ */
+[data-circuit] { overflow: hidden; }
+[data-circuit] > .wrap { position: relative; z-index: 1; }
+.circuit-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease;
+  -webkit-mask-image: radial-gradient(120% 90% at var(--cx, 50%) 50%, #000 25%, transparent 78%);
+          mask-image: radial-gradient(120% 90% at var(--cx, 50%) 50%, #000 25%, transparent 78%); }
+.circuit-bg.on { opacity: .75; }
+[data-circuit="right"] .circuit-bg { --cx: 85%; }
+[data-circuit="left"] .circuit-bg { --cx: 10%; }
+[data-theme="light"] .circuit-bg.on { opacity: .45; }
+
+/* estudos: sem a linha central e sem os pontos no desktop */
+@media (min-width: 861px) {
+  [data-st="c"] .st-map::before, [data-st="c"] .st-item::after { display: none; }
+  [data-st="c"] .st-item .st-dot { display: none; }
+  [data-st="c"] .st-item, [data-st="c"] .st-item:nth-child(even) { padding-top: 0; }
+  [data-st="c"] .st-item { margin-top: -40px; }
+}
+.studies .circuit-bg.on { opacity: .5; }
