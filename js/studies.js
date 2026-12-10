@@ -124,7 +124,7 @@
         {
           id: 'pibiti', file: 'pibiti-exfiltracao.md', status: 'doing',
           title: t('Pesquisa: IA contra vazamento de dados', 'Research: AI against data leaks'),
-          issuer: 'PIBITI · Wyden', date: t('ago 2026 – jul 2027', 'Aug 2026 – Jul 2027'),
+          issuer: 'PIBITI · Wyden', date: t('em desenvolvimento', 'in development'),
           summary: t('Iniciação científica: um protótipo que detecta exfiltração e dados sensíveis (LGPD) para OSCs de Manaus. Aprendendo enquanto construo.',
                      'Undergraduate research: a prototype that detects exfiltration and sensitive data (LGPD) for NGOs in Manaus. Learning while building.'),
           topics: [
