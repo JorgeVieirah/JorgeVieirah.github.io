@@ -303,8 +303,10 @@
                 <p class="sec-sub" data-en="cat history.log — corporate operations, research and education.">cat history.log — operações corporativas, pesquisa e formação.</p>
             </div>
 
-            <div class="timeline stagger">
-                <div class="timeline-item">
+            <div class="exp-view" id="expView" hidden></div>
+
+            <div class="timeline stagger" id="expTimeline">
+                <div class="timeline-item" data-kind="work" data-start="2024-10" data-end="now">
                     <div class="timeline-dot"></div>
                     <div class="timeline-content">
                         <span class="timeline-date" data-en="[Oct/2024] – Present">[Out/2024] – Atualmente</span>
@@ -322,7 +324,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item" data-kind="research" data-start="2026-08" data-end="now">
                     <div class="timeline-dot violet"></div>
                     <div class="timeline-content">
                         <span class="timeline-date" data-en="[Aug/2026] – Present">[Ago/2026] – Atualmente</span>
@@ -334,7 +336,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item" data-kind="work" data-start="2023-05" data-end="2024-09">
                     <div class="timeline-dot"></div>
                     <div class="timeline-content">
                         <span class="timeline-date" data-en="[May/2023] – [Sep/2024]">[Mai/2023] – [Set/2024]</span>
@@ -348,7 +350,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item" data-kind="edu" data-start="2024-03" data-end="2026-12">
                     <div class="timeline-dot amber"></div>
                     <div class="timeline-content">
                         <span class="timeline-date" data-en="[Mar/2024] – [Dec/2026]">[Mar/2024] – [Dez/2026]</span>
@@ -597,7 +599,7 @@
         </div>
     </section>
 
-    <div class="pv-switch" id="projModel" aria-label="Modelos de projetos (prévia)"><span>projetos</span><button data-v="grid">grade</button><button data-v="spot" class="on">A</button><button data-v="deck">B</button><button data-v="explorer">C</button></div>
+    <div class="pv-switch" id="expModel" aria-label="Modelos de experiência (prévia)"><span>experiência</span><button data-v="list">atual</button><button data-v="phases" class="on">A</button><button data-v="lanes">B</button><button data-v="gantt">C</button></div>
 
     <!-- ======================= FOOTER ======================= -->
     <footer>
@@ -611,6 +613,7 @@
 
     <script src="js/studies.js"></script>
     <script src="js/projects.js" defer></script>
+    <script src="js/experience.js" defer></script>
     <script src="js/motion.js" defer></script>
     <script src="js/circuit.js" defer></script>
     <script src="js/main.js"></script>

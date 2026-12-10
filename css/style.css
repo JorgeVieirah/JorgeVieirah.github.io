@@ -709,7 +709,7 @@ section { padding: 110px 0; position: relative; }
    TERMINAL INTERATIVO
    ============================================================ */
 .term-section { 
-  background: var(--bg-alt); 
+  background: linear-gradient(180deg, transparent, var(--bg-alt) 22%, var(--bg-alt) 78%, transparent); 
 }
 .live-term {
   background: var(--term-bg); border: 1px solid var(--line); border-radius: 6px;
@@ -848,7 +848,7 @@ footer .fline .green { color: var(--green-dim); }
 .tag.violet:hover { border-color: var(--violet); color: var(--violet); background: rgba(180, 140, 255, 0.07); }
 
 /* pesquisa */
-.research { background: var(--bg-alt); }
+.research { background: linear-gradient(180deg, transparent, var(--bg-alt) 22%, var(--bg-alt) 78%, transparent); }
 .research-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 36px; align-items: start; }
 .research-text p { font-size: 14.5px; color: var(--text); margin-bottom: 14px; }
 .research-text strong { color: var(--strong); }
@@ -1596,4 +1596,100 @@ html.motion .st-node-row:not(.on) .st-wires .w { transition-delay: 0s; transitio
 }
 @media (prefers-reduced-motion: reduce) {
   .pv-card, .pv-stage *, .pv-code .ln { transition: none !important; animation: none !important; }
+}
+
+/* ============================================================
+   EXPERIÊNCIA & FORMAÇÃO — modelos
+   ============================================================ */
+.exp-view[hidden], .timeline[hidden] { display: none; }
+.ex-kind { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--tone);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: 999px; padding: 2px 9px; margin-left: 8px; }
+.ex-now { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--on-green); background: var(--green); border-radius: 999px; padding: 2px 9px; margin-left: 6px; }
+.ex-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ex-chips span { font-family: var(--mono); font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 11%, transparent); color: var(--text); }
+.exp-view ul { margin: 12px 0 0; padding-left: 18px; color: var(--text); font-size: 14px; line-height: 1.65; }
+.exp-view ul li { margin-bottom: 6px; } .exp-view ul li::marker { color: var(--tone); }
+.exp-view strong { color: var(--strong); }
+.exp-view p { color: var(--text); font-size: 14.5px; line-height: 1.65; margin-top: 10px; }
+
+/* A — fases */
+.ex-phases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.ex-ph { display: grid; grid-template-columns: 220px 1fr; gap: 28px; }
+.ex-side { position: relative; padding-top: 18px; text-align: right; }
+.ex-n { font-family: var(--mono); font-size: 38px; font-weight: 700; color: color-mix(in srgb, var(--tone) 35%, transparent); line-height: 1; }
+.ex-ph.now .ex-n { color: var(--tone); text-shadow: 0 0 18px color-mix(in srgb, var(--tone) 50%, transparent); }
+.ex-org { font-weight: 600; color: var(--strong); margin-top: 8px; font-size: 14.5px; }
+.ex-when, .ex-dur { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); margin-top: 4px; }
+.ex-dur { color: var(--tone); }
+.ex-card { position: relative; padding: 20px 24px; border-radius: 10px; background: color-mix(in srgb, var(--panel) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent); backdrop-filter: blur(5px); transition: border-color .3s, box-shadow .3s; }
+.ex-card::before { content: ''; position: absolute; left: -15px; top: 26px; width: 9px; height: 9px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 10px var(--tone); }
+.ex-card:hover { border-color: color-mix(in srgb, var(--tone) 60%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--tone) 12%, transparent); }
+.ex-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-faint); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+.ex-card h3, .ex-lcard h3, .ex-detail h3 { font-size: 19px; color: var(--strong); margin-top: 8px; line-height: 1.3; }
+.ex-area { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+/* B — trilhas paralelas */
+.ex-lanes { display: grid; grid-template-columns: 1fr 90px 1fr; grid-auto-flow: dense; position: relative; }
+.ex-year { grid-column: 2; } .ex-cell.l { grid-column: 1; } .ex-cell.r { grid-column: 3; }
+.ex-lanes::before { content: ''; position: absolute; left: 50%; top: 40px; bottom: 0; width: 1px; translate: -50% 0;
+  background: linear-gradient(180deg, var(--line), color-mix(in srgb, var(--green) 30%, transparent), var(--line), transparent); }
+.ex-lh { font-family: var(--mono); font-size: 12px; color: var(--text-dim); padding-bottom: 18px; }
+.ex-lh.l { text-align: right; color: var(--green); } .ex-lh.r { color: var(--violet); }
+.ex-year { position: relative; display: flex; justify-content: center; padding-top: 14px; }
+.ex-year span { position: relative; z-index: 1; font-family: var(--mono); font-size: 12px; color: var(--strong); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; height: fit-content; }
+.ex-cell { display: flex; flex-direction: column; gap: 14px; padding: 10px 0 30px; min-height: 40px; }
+.ex-cell.l { align-items: flex-end; }
+.ex-lcard { position: relative; width: min(100%, 440px); padding: 16px 20px; border-radius: 10px; background: color-mix(in srgb, var(--panel) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent); backdrop-filter: blur(5px); }
+.ex-lcard .ex-when { margin-top: 0; color: var(--tone); }
+.ex-lcard .ex-org { font-size: 13px; font-weight: 500; color: var(--text-dim); margin-top: 2px; }
+.ex-node { position: absolute; top: 22px; width: 30px; height: 1px; background: color-mix(in srgb, var(--tone) 60%, transparent); }
+.ex-cell.l .ex-node { right: -46px; width: 46px; } .ex-cell.r .ex-node { left: -46px; width: 46px; }
+.ex-node::after { content: ''; position: absolute; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 8px var(--tone); }
+.ex-cell.l .ex-node::after { right: -4px; } .ex-cell.r .ex-node::after { left: -4px; }
+.ex-lcard details { margin-top: 10px; } .ex-lcard summary { cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--tone); }
+
+/* C — régua do tempo */
+.ex-gantt { position: relative; }
+.ex-ruler { position: relative; height: 30px; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
+.ex-ruler span { position: absolute; bottom: 8px; translate: -50% 0; font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+.ex-ruler span::after { content: ''; position: absolute; left: 50%; top: 22px; width: 1px; height: 10px; background: var(--line); }
+.ex-today { position: absolute; top: 0; bottom: -250px; width: 1px; background: repeating-linear-gradient(180deg, var(--green) 0 4px, transparent 4px 8px); opacity: .6; pointer-events: none; }
+.ex-today b { position: absolute; top: -18px; left: 6px; font-family: var(--mono); font-size: 10px; color: var(--green); font-weight: 400; }
+.ex-bars { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.ex-bar { position: relative; height: 50px; text-align: left; padding: 6px 12px; border-radius: 8px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 24%, transparent), color-mix(in srgb, var(--tone) 8%, transparent));
+  color: var(--strong); font: inherit; transition: box-shadow .25s, border-color .25s, transform .25s; transform-origin: left; }
+.ex-bar span { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-bar small { font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-bar:hover, .ex-bar.on { border-color: var(--tone); box-shadow: 0 0 24px color-mix(in srgb, var(--tone) 30%, transparent); }
+.ex-bar.live::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 40px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tone) 50%, transparent)); animation: exLive 1.8s ease-in-out infinite; }
+@keyframes exLive { 50% { opacity: .25; } }
+.ex-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0 18px; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
+.ex-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--tone); margin-right: 6px; vertical-align: -1px; }
+.ex-legend em { margin-left: auto; font-style: normal; color: var(--text-faint); }
+.ex-detail { padding: 22px 26px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent); background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: blur(5px); }
+.ex-detail .ex-eyebrow .ex-kind { margin: 0 10px 0 0; }
+
+/* entrada/saída */
+html.motion .exp-view .ex-ph, html.motion .exp-view .ex-lcard, html.motion .exp-view .ex-bar, html.motion .exp-view .ex-detail, html.motion .exp-view .ex-year span {
+  opacity: 0; filter: blur(4px); transition: opacity .6s ease, translate .7s cubic-bezier(.2,.7,.2,1), scale .7s, filter .6s; }
+html.motion .exp-view .ex-ph { translate: -30px 0; transition-delay: calc(var(--i) * 120ms); }
+html.motion .exp-view .ex-cell.l .ex-lcard { translate: -30px 0; } html.motion .exp-view .ex-cell.r .ex-lcard { translate: 30px 0; }
+html.motion .exp-view .ex-year span { scale: .6; }
+html.motion .exp-view .ex-bar { scale: 0 1; transition-delay: calc(var(--i) * 140ms); }
+html.motion .exp-view .ex-detail { translate: 0 16px; transition-delay: .5s; }
+html.motion .exp-view.ex-in .ex-ph, html.motion .exp-view.ex-in .ex-lcard, html.motion .exp-view.ex-in .ex-bar, html.motion .exp-view.ex-in .ex-detail, html.motion .exp-view.ex-in .ex-year span {
+  opacity: 1; filter: none; translate: 0 0; scale: 1; }
+
+@media (max-width: 860px) {
+  .ex-ph { grid-template-columns: 1fr; gap: 8px; } .ex-side { text-align: left; padding-top: 0; } .ex-card::before { display: none; }
+  .ex-lanes { grid-template-columns: 1fr; } .ex-lanes::before { left: 14px; top: 0; }
+  .ex-lh { display: none; }
+  .ex-year { grid-column: 1; justify-content: flex-start; padding-top: 6px; }
+  .ex-cell.l, .ex-cell.r { grid-column: 1; align-items: stretch; padding: 8px 0 8px 28px; min-height: 0; }
+  .ex-cell:empty { display: none; }
+  .ex-node { display: none; }
+  .ex-bar span { font-size: 11.5px; } .ex-legend em { margin-left: 0; }
 }
