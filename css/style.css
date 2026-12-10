@@ -1702,3 +1702,19 @@ footer { position: relative; overflow: hidden; }
 .circuit-patch .circuit-bg.on { opacity: .9; }
 .circuit-patch.moving { opacity: 0; }
 [data-theme="light"] .circuit-patch .circuit-bg.on { opacity: .5; }
+
+/* Sobre: janela perfil.json arrastável, texto contorna a janela */
+.about-grid.dw-on { display: flow-root; position: relative; }
+.dw-on .profile-card { position: absolute; z-index: 2; margin: 0; }
+.dw-on .profile-card.dw-anim { transition: left .5s cubic-bezier(.2,.8,.2,1), top .5s cubic-bezier(.2,.8,.2,1), box-shadow .3s, opacity .6s ease, transform .6s ease, translate .85s cubic-bezier(.2,.7,.2,1), filter .7s ease; }
+.dw-on .profile-card .pc-bar { cursor: grab; user-select: none; touch-action: none; }
+.dw-on .profile-card .pc-bar:focus-visible { outline: 1px solid var(--green); outline-offset: -1px; }
+.dw-on .profile-card.dw-drag { z-index: 5; box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 0 1px var(--green), 0 0 30px color-mix(in srgb, var(--green) 25%, transparent); }
+.dw-on .profile-card.dw-drag .pc-bar { cursor: grabbing; }
+.dw-slot { visibility: hidden; border-radius: var(--radius); transition: none; }
+.dw-dragging .dw-slot { visibility: visible; border: 1px dashed color-mix(in srgb, var(--green) 55%, transparent); background: color-mix(in srgb, var(--green) 4%, transparent); }
+.dw-spacer { width: 1px; margin-right: -1px; }
+.dw-hint { display: none; font-size: 10.5px; color: var(--text-faint); margin-left: 12px; letter-spacing: .5px; }
+.dw-on .dw-hint { display: inline; }
+.dw-on .about-text { min-height: 0; }
+.dw-on .skills-block { clear: none; }
