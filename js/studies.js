@@ -273,8 +273,8 @@
         <div class="st-bar"><i class="doing" style="--p2:${(done + doing) / n * 100}%"></i><i style="--p:${done / n * 100}%"></i></div>
         <div class="st-sum">${sum}</div>
       </div>
-      <ol class="st-map">${rows}</ol>`;
-    panel.classList.remove('in'); void panel.offsetWidth; panel.classList.add('in');
+      <ol class="st-map" style="--n:${n}">${rows}</ol>`;
+    panel.classList.remove('play'); void panel.offsetWidth; if (seen) panel.classList.add('play');
   }
 
   function renderAll() { renderStats(); renderTabs(); renderPanel(); if (!modal.hidden) renderModal(); }
@@ -353,14 +353,14 @@
     if (e.key === 'ArrowLeft') $('stmPrev').click();
   });
 
-  // seletor temporário de estilo (só para a prévia)
-  const vsel = $('stVariant'), sec = document.getElementById('certificacoes');
-  if (vsel) vsel.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    sec.dataset.st = b.dataset.v;
-    vsel.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    renderPanel();
-  });
+  // a sequência só começa quando a seção aparece na tela
+  let seen = false;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { seen = true; panel.classList.add('play'); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(panel);
+  } else seen = true;
 
   document.addEventListener('langchange', e => { lang = e.detail === 'en' ? 'en' : 'pt'; renderAll(); });
   renderAll();

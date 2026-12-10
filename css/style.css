@@ -1188,9 +1188,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 
 /* timeline (estrutura comum) */
 .st-map { list-style: none; margin: 0; padding: 0; position: relative; }
-.st-item { position: relative; padding: 0 0 34px 40px; opacity: 0; transform: translateY(10px); }
-.st-panel.in .st-item { animation: stIn .5s ease forwards; animation-delay: calc(var(--i) * 90ms); }
-@keyframes stIn { to { opacity: 1; transform: none; } }
+.st-item { position: relative; padding: 0 0 34px 40px; }
 .st-map::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 30px; width: 2px;
   background: linear-gradient(180deg, var(--green), var(--green-dim) 60%, transparent); opacity: .55; }
 .st-dot { position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--green); }
@@ -1221,27 +1219,6 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .st-applied:hover b { color: var(--violet); }
 .st-applied .arr { transition: transform .2s; } .st-applied:hover .arr { transform: translateX(3px); }
 
-/* ---------- Estilo B: git log ---------- */
-[data-st="b"] .st-tabs { border: 0; gap: 4px 18px; }
-[data-st="b"] .st-tab::before { content: '  '; white-space: pre; }
-[data-st="b"] .st-tab.on::before { content: '* '; color: var(--green); }
-[data-st="b"] .st-tab::after { display: none; }
-[data-st="b"] .st-prompt::after { content: ''; }
-[data-st="b"] .st-map::before { left: 5px; width: 1px; background: var(--green-dim); opacity: .8; }
-[data-st="b"] .st-item { padding-left: 30px; padding-bottom: 26px; }
-[data-st="b"] .st-dot { width: 12px; height: 12px; top: 6px; border-radius: 0; transform: rotate(45deg); box-shadow: none !important; animation: none; }
-[data-st="b"] .st-item.doing .st-dot { background: var(--amber); }
-[data-st="b"] .st-hash { display: inline; font-family: var(--mono); font-size: 12.5px; color: var(--amber); }
-[data-st="b"] .st-title { font-family: var(--mono); font-size: 15px; }
-[data-st="b"] .st-meta::before { content: 'Author: Jorge · '; color: var(--text-faint); }
-[data-st="b"] .st-meta img { display: none; }
-[data-st="b"] .st-desc { font-family: var(--mono); font-size: 13px; color: var(--text-dim); padding-left: 14px; border-left: 1px solid var(--line); }
-[data-st="b"] .st-tags { flex-direction: column; gap: 2px; padding-left: 14px; }
-[data-st="b"] .st-chip { color: var(--text); }
-[data-st="b"] .st-chip::before { content: '+ '; color: var(--green); }
-[data-st="b"] .st-applied { padding-left: 14px; }
-
-
 /* ---------- Estilo C: fluxo em zigue-zague com linha central ---------- */
 @media (min-width: 861px) {
   [data-st="c"] .st-map::before { left: 50%; transform: translateX(-50%); width: 2px; bottom: 0;
@@ -1268,13 +1245,6 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 [data-st="c"] .st-tab.on { background: color-mix(in srgb, var(--green) 14%, transparent); }
 [data-st="c"] .st-head { text-align: center; margin-left: auto; margin-right: auto; }
 [data-st="c"] .st-bar { margin-left: auto; margin-right: auto; }
-
-/* seletor temporário da prévia */
-.st-variant { position: fixed; right: 18px; bottom: 80px; z-index: 150; display: flex; gap: 4px; padding: 6px; border-radius: 999px;
-  background: var(--panel); border: 1px solid var(--green-dim); box-shadow: 0 10px 30px rgba(0,0,0,.4); font-family: var(--mono); font-size: 12px; }
-.st-variant span { color: var(--text-dim); padding: 6px 8px; }
-.st-variant button { background: none; border: 0; color: var(--text); cursor: pointer; padding: 6px 12px; border-radius: 999px; font: inherit; }
-.st-variant button.on { background: var(--green); color: var(--on-green); }
 
 /* modal estilo "cat arquivo.md" */
 .st-modal[hidden] { display: none; }
@@ -1331,3 +1301,41 @@ body.st-lock { overflow: hidden; }
 .rs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: rsPulse 1.8s ease-in-out infinite; }
 @keyframes rsPulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .rs-dot { animation: none; } }
+
+/* ---------- sequência: a linha desce, cada ponto acende, o conector liga e o conteúdo surge ---------- */
+.st-map { --step: 420ms; }
+.st-map::before { transform-origin: top; transform: scaleY(0); }
+.st-item .st-dot { transform: scale(0); }
+.st-item > :not(.st-dot) { opacity: 0; }
+.st-item::after { content: ''; position: absolute; top: 11px; height: 1px; width: 0; left: 18px;
+  background: linear-gradient(90deg, var(--green), transparent); opacity: .7; }
+.st-item.doing::after { background: linear-gradient(90deg, var(--amber), transparent); }
+.st-item.next::after { background: linear-gradient(90deg, var(--text-faint), transparent); }
+
+.st-panel.play .st-map::before { animation: stLine calc(var(--n) * var(--step) + 200ms) cubic-bezier(.4,0,.2,1) forwards; }
+.st-panel.play .st-dot { animation: stPop .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(var(--i) * var(--step) + 120ms); }
+.st-panel.play .st-item.doing .st-dot { animation: stPop .45s cubic-bezier(.3,1.6,.5,1) forwards, stPulse 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * var(--step) + 120ms), calc(var(--i) * var(--step) + 700ms); }
+.st-panel.play .st-item::after { animation: stWire .35s ease-out forwards; animation-delay: calc(var(--i) * var(--step) + 300ms); }
+.st-panel.play .st-item > :not(.st-dot) { animation: stRise .55s ease-out forwards; animation-delay: calc(var(--i) * var(--step) + 420ms); }
+@keyframes stLine { to { transform: scaleY(1); } }
+@keyframes stPop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes stWire { to { width: 18px; } }
+@keyframes stRise { from { opacity: 0; transform: translateX(-16px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes stRiseL { from { opacity: 0; transform: translateX(16px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+@media (min-width: 861px) {
+  [data-st="c"] .st-item:nth-child(odd)::after { left: auto; right: 10px; background: linear-gradient(270deg, var(--green), transparent); }
+  [data-st="c"] .st-item.doing:nth-child(odd)::after { background: linear-gradient(270deg, var(--amber), transparent); }
+  [data-st="c"] .st-item.next:nth-child(odd)::after { background: linear-gradient(270deg, var(--text-faint), transparent); }
+  [data-st="c"] .st-item:nth-child(even)::after { left: 10px; }
+  [data-st="c"] .st-item::after { top: 10px; }
+  [data-st="c"] .st-panel.play .st-item::after { animation-name: stWireC; }
+  [data-st="c"] .st-panel.play .st-item:nth-child(odd) > :not(.st-dot) { animation-name: stRiseL; }
+}
+@keyframes stWireC { to { width: 30px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-map::before, .st-item .st-dot { transform: none !important; animation: none !important; }
+  .st-item > :not(.st-dot) { opacity: 1 !important; animation: none !important; }
+  .st-item::after { width: 18px; animation: none !important; }
+}
