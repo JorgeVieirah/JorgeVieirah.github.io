@@ -1693,3 +1693,12 @@ html.motion .exp-view.ex-in .ex-ph, html.motion .exp-view.ex-in .ex-lcard, html.
   .ex-node { display: none; }
   .ex-bar span { font-size: 11.5px; } .ex-legend em { margin-left: 0; }
 }
+
+/* manchas de quadradinhos espalhadas */
+section > .wrap, footer > .wrap { position: relative; z-index: 1; }
+footer { position: relative; overflow: hidden; }
+.circuit-patch { position: absolute; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity 1.2s ease; }
+.circuit-patch .circuit-bg { -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
+.circuit-patch .circuit-bg.on { opacity: .9; }
+.circuit-patch.moving { opacity: 0; }
+[data-theme="light"] .circuit-patch .circuit-bg.on { opacity: .5; }

@@ -9,7 +9,7 @@
   if (!src || !host) return;
   const en = () => document.documentElement.lang === 'en';
   const NOW = new Date(2026, 11, 1); // dez/2026
-  let model = 'phases', sel = 0;
+  let model = 'lanes', sel = 0;
 
   const ym = s => { if (s === 'now') return NOW; const [y, m] = s.split('-').map(Number); return new Date(y, m - 1, 1); };
   const months = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1;

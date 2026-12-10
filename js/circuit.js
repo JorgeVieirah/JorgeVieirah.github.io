@@ -4,6 +4,26 @@
    Usado nas seções com [data-circuit]. Pausa fora da tela.
    ============================================================ */
 (() => {
+  // manchas extras de "quadradinhos" (como no topo) espalhadas pela página
+  const reduceP = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const patchHosts = [...document.querySelectorAll('main section, body > section, footer')].filter(el => el.id !== 'topo');
+  const patches = [];
+  function placePatch(pt) {
+    const sec = pt.parentElement;
+    const w = 240 + Math.random() * 200, h = 180 + Math.random() * 160;
+    pt.style.width = w + 'px'; pt.style.height = h + 'px';
+    pt.style.left = Math.max(0, Math.random() * (sec.clientWidth - w)) + 'px';
+    pt.style.top = Math.max(0, Math.random() * (sec.clientHeight - h)) + 'px';
+  }
+  patchHosts.forEach(sec => {
+    const n = 1 + (Math.random() < 0.6 ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      const pt = document.createElement('div');
+      pt.className = 'circuit-patch'; pt.dataset.circuit = 'full'; pt.setAttribute('aria-hidden', 'true');
+      sec.appendChild(pt); placePatch(pt); patches.push(pt);
+    }
+  });
+
   const hosts = [...document.querySelectorAll('[data-circuit]')];
   if (!hosts.length) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -198,6 +218,15 @@
       kick();
     });
   }
+
+  // de tempos em tempos uma mancha some e reaparece em outro lugar
+  if (!reduce) setInterval(() => {
+    const vis = scenes.filter(S => S.host.classList.contains('circuit-patch') && S.running);
+    const S = vis[Math.floor(Math.random() * vis.length)] || scenes.find(x => x.host.classList.contains('circuit-patch'));
+    if (!S) return;
+    S.host.classList.add('moving');
+    setTimeout(() => { placePatch(S.host); S.resize(); S.host.classList.remove('moving'); }, 1200);
+  }, 7000);
 
   let rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => scenes.forEach(S => S.resize()), 200); });
