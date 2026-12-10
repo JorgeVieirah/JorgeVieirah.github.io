@@ -82,6 +82,7 @@ function applyLang(newLang) {
   glitchEls.forEach(resetGlitchWord);
   rIndex = 0; cIndex = 0; deleting = false;
   store.set('jv-lang', lang);
+  document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
 }
 
 document.getElementById('langToggle').addEventListener('click', () => applyLang(lang === 'pt' ? 'en' : 'pt'));
@@ -358,13 +359,22 @@ const WORD_PAIRS = [
   ['monitoramento','monitoring'],['automação','automation'],['análise','analysis'],['protótipo','prototype'],
   ['vazamento','leak'],['exfiltração','exfiltration'],['sensíveis','sensitive'],['pessoais','personal'],
   ['usuários','users'],['suporte','support'],['laboratório','lab'],['código','code'],['ferramentas','tools'],
-  ['organizações','organizations'],['identidade','identity'],['certificado','certificate']
+  ['organizações','organizations'],['identidade','identity'],['certificado','certificate'],
+  ['servidores','servers'],['permissões','permissions'],['usuários','users'],['ferramenta','tool'],['pesquisador','researcher'],
+  ['tecnológica','technology'],['formação','education'],['experiência','experience'],['trabalho','work'],['estudo','study'],
+  ['projetos','projects'],['aplicado','applied'],['concluído','completed'],['estudando','studying'],['repositório','repository'],
+  ['fundamentos','fundamentals'],['ataques','attacks'],['ameaças','threats'],['vulnerabilidades','vulnerabilities'],
+  ['privacidade','privacy'],['incidentes','incidents'],['protocolos','protocols'],['conectividade','connectivity'],
+  ['inventário','inventory'],['suporte','support'],['infraestrutura','infrastructure'],['segurança','security'],
+  ['aprendizado','learning'],['contato','contact'],['manaus','manaus'],['dispositivos','devices'],['sistemas','systems'],
+  ['ciberseguranca','cybersecurity'],['detecção','detection'],['automação','automation'],['análise','analysis']
 ];
 const pairMap = new Map();
 WORD_PAIRS.forEach(([pt, en]) => { if (pt !== en) { pairMap.set(pt, en); pairMap.set(en, pt); } });
-const AMBIENT_SEL = 'section p, section li, .pc-val, .nf-val, .sec-sub, .ci-value';
-const AMBIENT_SKIP = '#termBody, .term-live, .glitch, .glitch-name, .wglitch, button, input, script, .roadmap-steps';
-let ambientBusy = false;
+const AMBIENT_SEL = 'section p, section li, section h3, .pc-val, .nf-val, .sec-sub, .ci-value, .sec-tag, .timeline-meta, .ex-org, .ex-when, .pv-name, .pv-repo, .pv-cats, .st-chip, .st-meta, .st-sum, .st-statline, .filter-btn, .ex-lh, .term-hint, footer p, .pt-status, .pc-key';
+const AMBIENT_SKIP = '.st-modal, #termBody, .term-live, .glitch, .glitch-name, .wglitch, input, script, .pv-switch, .st-tab, .ctrl-btn';
+let ambientActive = 0;
+const AMBIENT_MAX = 3;
 
 function matchCase(src, word) {
   return src[0] === src[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word;
@@ -378,7 +388,7 @@ function pickAmbientWord() {
       acceptNode: n => n.parentElement.closest(AMBIENT_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     let n;
     while ((n = w.nextNode())) {
-      const re = /[A-Za-zÀ-ÿ]{5,}/g; let m;
+      const re = /[A-Za-zÀ-ÿ]{4,}/g; let m;
       while ((m = re.exec(n.nodeValue))) {
         const pair = pairMap.get(m[0].toLowerCase());
         cands.push({ node: n, start: m.index, word: m[0], pair, w: pair ? 4 : 1 });
@@ -392,10 +402,10 @@ function pickAmbientWord() {
   return cands[0];
 }
 function ambientTick() {
-  if (!ambientBusy && !document.hidden) {
+  if (ambientActive < AMBIENT_MAX && !document.hidden) {
     const c = pickAmbientWord();
     if (c) {
-      ambientBusy = true;
+      ambientActive++;
       const after = c.node.splitText(c.start); after.splitText(c.word.length);
       const span = document.createElement('span');
       span.className = 'wglitch'; span.setAttribute('aria-hidden', 'true');
@@ -403,7 +413,7 @@ function ambientTick() {
       const restore = () => {
         const parent = span.parentNode;
         if (parent) { parent.replaceChild(document.createTextNode(c.word), span); parent.normalize(); }
-        ambientBusy = false;
+        ambientActive = Math.max(0, ambientActive - 1);
       };
       if (c.pair) {
         glitchTo(span, matchCase(c.word, c.pair), () => setTimeout(() => glitchTo(span, c.word, restore), 1400));
@@ -413,7 +423,7 @@ function ambientTick() {
       }
     }
   }
-  setTimeout(ambientTick, 3500 + Math.random() * 3500);
+  setTimeout(ambientTick, 1100 + Math.random() * 1600);
 }
 
 /* ---------------- Inicialização ---------------- */
