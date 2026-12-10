@@ -17,6 +17,7 @@
     ['.timeline-item', 'up'],
     ['.projects-toolbar', 'up'],
     ['.proj-card', 'zoom'],
+    ['.proj-view', 'zoom'],
     ['.more-repos', 'up'],
     ['.st-statline, .st-prompt, .st-tabs, .st-legend', 'up'],
     ['.live-term', 'zoom'],

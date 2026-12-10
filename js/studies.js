@@ -190,6 +190,26 @@
     }
   ];
 
+  // chave de cada tópico: o mesmo assunto estudado em mais de um curso
+  const KEYS = {
+    'g-fund': ['cid', 'nist', 'cissp', 'risco', 'siem', 'etica'],
+    'g-net': ['redes', 'firewall', 'hardening', 'linux', 'sql'],
+    'g-det': ['risco', 'deteccao', 'siem', 'ir', 'python'],
+    'cisco-intro': ['ataques', 'privacidade', 'defesa'],
+    'cisco-eh': ['escopo', 'recon', 'ataques', 'redes', 'relatorio'],
+    'senai-ia': ['ia', 'produtividade', 'etica'],
+    'pibiti': ['autoencoder', 'nlp', 'deteccao', 'privacidade'],
+    'proximo-ia': ['ml', 'mlops', 'projetos'],
+    'voitto': ['algoritmos', 'variaveis', 'controle', 'estruturas'],
+    'ads': ['python', 'sql', 'engsw']
+  };
+  TRACKS.forEach(tr => tr.stages.forEach(st => st.topics.forEach((tp, k) => { tp.key = (KEYS[st.id] || [])[k] || st.id + k; })));
+  // onde cada chave aparece
+  const WHERE = {};
+  TRACKS.forEach((tr, ti) => tr.stages.forEach((st, si) => st.topics.forEach((tp, k) => {
+    (WHERE[tp.key] = WHERE[tp.key] || []).push({ ti, si, k, tr, st });
+  })));
+
   const STATUS = {
     done:  { pt: 'concluído', en: 'completed', mark: '●' },
     doing: { pt: 'estudando', en: 'studying', mark: '◐' },
@@ -247,10 +267,23 @@
       : `${n} etapas · ${done} concluídas${doing ? ` · ${doing} em andamento` : ''}`;
 
     const rows = tr.stages.map((s, i) => {
-      const half = Math.ceil(s.topics.length / 2);
-      const chip = (tp, k) => `<button class="st-chip" data-s="${i}" data-k="${k}" style="--c:${k}"><span class="port" aria-hidden="true"></span>${esc(L(tp[0]))}</button>`;
-      const left = s.topics.slice(0, half).map((tp, k) => chip(tp, k)).join('');
-      const right = s.topics.slice(half).map((tp, k) => chip(tp, k + half)).join('');
+      const sideOf = sideMap(tr);
+      const L_ = [], R_ = [];
+      s.topics.forEach((tp, k) => {
+        const forced = sideOf[tp.key];
+        if (forced === 'l') L_.push(k); else if (forced === 'r') R_.push(k);
+      });
+      s.topics.forEach((tp, k) => {
+        if (L_.includes(k) || R_.includes(k)) return;
+        (L_.length <= R_.length ? L_ : R_).push(k);
+      });
+      const chip = k => {
+        const tp = s.topics[k], n = WHERE[tp.key].length;
+        const rep = n > 1 ? `<sup class="rep" title="${lang === 'en' ? 'studied in' : 'estudado em'} ${n} ${lang === 'en' ? 'courses' : 'cursos'}">×${n}</sup>` : '';
+        return `<button class="st-chip${n > 1 ? ' multi' : ''}" data-s="${i}" data-k="${k}" data-key="${tp.key}" style="--c:${k}"><span class="port" aria-hidden="true"></span>${esc(L(tp[0]))}${rep}</button>`;
+      };
+      const left = L_.map(chip).join('');
+      const right = R_.map(chip).join('');
       const ext = s.applied && s.applied.href.startsWith('http') ? 'target="_blank" rel="noopener"' : '';
       const applied = s.applied ? `<a class="st-applied" href="${s.applied.href}" ${ext}><span class="port" aria-hidden="true"></span><small>${lang === 'en' ? 'applied in' : 'aplicado em'}</small><b>${esc(L(s.applied.label))}</b><span class="arr">→</span></a>` : '';
       const core = s.badge ? `<img src="${s.badge}" alt="">` : `<span>${String(i + 1).padStart(2, '0')}</span>`;
@@ -279,8 +312,63 @@
         <div class="st-sum">${sum}</div>
       </div>
       <ol class="st-graph">${rows}</ol>`;
-    requestAnimationFrame(() => { drawWires(); observeRows(); });
+    requestAnimationFrame(() => { drawWires(); drawLinks(); observeRows(); });
   }
+
+  // posição sem efeito de animação (translate/scale): soma offsets até o contêiner
+  function box(el, root) {
+    let x = 0, y = 0, n = el;
+    while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight, right: x + el.offsetWidth, bottom: y + el.offsetHeight };
+  }
+
+  // repetidos dentro da trilha: alterna lado esquerdo/direito por assunto
+  function sideMap(tr) {
+    const map = {}; let flip = 0;
+    tr.stages.forEach(st => st.topics.forEach(tp => {
+      const inTrack = WHERE[tp.key].filter(w => w.tr === tr).length;
+      if (inTrack > 1 && !map[tp.key]) map[tp.key] = (flip++ % 2) ? 'r' : 'l';
+    }));
+    return map;
+  }
+
+  // fio de "reforço": liga o mesmo assunto entre cursos diferentes da trilha
+  function drawLinks() {
+    const graph = panel.querySelector('.st-graph'); if (!graph) return;
+    let svg = graph.querySelector('.st-links');
+    if (!svg) { svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'st-links'); svg.setAttribute('aria-hidden', 'true'); graph.prepend(svg); }
+    svg.innerHTML = '';
+    if (!window.matchMedia('(min-width: 861px)').matches) return;
+    svg.setAttribute('viewBox', `0 0 ${graph.offsetWidth} ${graph.offsetHeight}`);
+    const G = { left: 0, top: 0 };
+    const byKey = {};
+    graph.querySelectorAll('.st-chip.multi').forEach(c => (byKey[c.dataset.key] = byKey[c.dataset.key] || []).push(c));
+    Object.entries(byKey).forEach(([key, chips]) => {
+      for (let j = 0; j < chips.length - 1; j++) {
+        const a = box(chips[j], graph), b = box(chips[j + 1], graph);
+        const left = !!chips[j].closest('.st-side.l');
+        const ax = (left ? a.left : a.right) - G.left, ay = a.top + a.height / 2 - G.top;
+        const bx = (left ? b.left : b.right) - G.left, by = b.top + b.height / 2 - G.top;
+        const out = left ? Math.min(ax, bx) - 70 : Math.max(ax, bx) + 70;
+        const d = `M${ax},${ay} C${out},${ay} ${out},${by} ${bx},${by}`;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', d); p.setAttribute('class', 'lk'); p.dataset.key = key; svg.appendChild(p);
+        const mid = document.createElementNS(SVGNS, 'text');
+        mid.setAttribute('x', out + (left ? -6 : 6)); mid.setAttribute('y', (ay + by) / 2);
+        mid.setAttribute('text-anchor', left ? 'end' : 'start'); mid.setAttribute('class', 'lk-t'); mid.dataset.key = key;
+        mid.textContent = lang === 'en' ? 'reinforced' : 'reforçado';
+        svg.appendChild(mid);
+      }
+    });
+  }
+
+  // passar o mouse num tópico acende todas as vezes em que ele aparece
+  panel.addEventListener('mouseover', e => {
+    const c = e.target.closest('.st-chip.multi');
+    panel.querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
+    if (!c) return;
+    panel.querySelectorAll(`[data-key="${c.dataset.key}"]`).forEach(x => x.classList.add('lit'));
+  });
 
   /* ---------- fios: liga cada tópico (e o projeto aplicado) ao nó do curso ---------- */
   const SVGNS = 'http://www.w3.org/2000/svg';
@@ -294,9 +382,9 @@
       const hubEl = row.querySelector('.st-hub');
       const hubMid = hubEl.offsetTop + hubEl.offsetHeight / 2;
       row.querySelectorAll('.st-side').forEach(sd => { sd.style.marginTop = Math.round(hubMid - sd.offsetHeight / 2) + 'px'; });
-      const R = row.getBoundingClientRect();
-      svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
-      const hub = row.querySelector('.st-hub').getBoundingClientRect();
+      const R = { left: 0, top: 0 };
+      svg.setAttribute('viewBox', `0 0 ${row.offsetWidth} ${row.offsetHeight}`);
+      const hub = box(row.querySelector('.st-hub'), row);
       const cx = hub.left + hub.width / 2 - R.left, cy = hub.top + hub.height / 2 - R.top, r = hub.width / 2 + 6;
       const add = (d, cls, k) => {
         const p = document.createElementNS(SVGNS, 'path');
@@ -316,20 +404,20 @@
         c.appendChild(m); svg.appendChild(c);
       };
       row.querySelectorAll('.st-side.l .st-chip').forEach((ch, k) => {
-        const b = ch.getBoundingClientRect();
+        const b = box(ch, row);
         const x1 = b.right - R.left, y1 = b.top + b.height / 2 - R.top;
         const x2 = cx - r, y2 = cy, dx = (x2 - x1) * .55;
         add(`M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`, 'w l', k);
       });
       row.querySelectorAll('.st-side.r .st-chip').forEach((ch, k) => {
-        const b = ch.getBoundingClientRect();
+        const b = box(ch, row);
         const x1 = b.left - R.left, y1 = b.top + b.height / 2 - R.top;
         const x2 = cx + r, y2 = cy, dx = (x1 - x2) * .55;
         add(`M${x2},${y2} C${x2 + dx},${y2} ${x1 - dx},${y1} ${x1},${y1}`, 'w r', k);
       });
       const ap = row.querySelector('.st-applied');
       if (ap) {
-        const b = ap.getBoundingClientRect(), meta = row.querySelector('.st-state').getBoundingClientRect();
+        const b = box(ap, row), meta = box(row.querySelector('.st-state'), row);
         const x1 = cx, y1 = meta.bottom - R.top + 6, x2 = b.left + b.width / 2 - R.left, y2 = b.top - R.top;
         add(`M${x1},${y1} C${x1},${y1 + (y2 - y1) * .6} ${x2},${y2 - (y2 - y1) * .6} ${x2},${y2}`, 'w ap', 0);
       }
@@ -348,10 +436,10 @@
     rows.forEach(r => rowIO.observe(r));
   }
   let wt;
-  window.addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(drawWires, 150); });
+  window.addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(() => { drawWires(); drawLinks(); }, 150); });
   // imagens/fontes podem mudar o tamanho depois: redesenha
-  window.addEventListener('load', () => drawWires());
-  if (document.fonts) document.fonts.ready.then(() => drawWires());
+  window.addEventListener('load', () => { drawWires(); drawLinks(); });
+  if (document.fonts) document.fonts.ready.then(() => { drawWires(); drawLinks(); });
 
   function renderAll() { renderStats(); renderTabs(); renderPanel(); if (!modal.hidden) renderModal(); }
 
@@ -376,8 +464,11 @@
     const courses = s.courses ? `
       <div class="stm-label">${lang === 'en' ? 'courses in this stage' : 'cursos desta etapa'}</div>
       <ul class="stm-courses">${s.courses.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '';
-    const topics = s.topics.map((tp, k) => `
-      <li class="${k === hiTopic ? 'hi' : ''}"><b>${esc(L(tp[0]))}</b><span>${esc(L(tp[1]))}</span></li>`).join('');
+    const topics = s.topics.map((tp, k) => {
+      const others = WHERE[tp.key].filter(w => w.st !== s);
+      const also = others.length ? `<em class="also">↻ ${lang === 'en' ? 'also studied in' : 'também estudado em'}: ${others.map(w => esc(L(w.st.title)) + (w.tr !== TRACKS[current] ? ` <i>(${esc(L(w.tr.label))})</i>` : '')).join(' · ')}</em>` : '';
+      return `<li class="${k === hiTopic ? 'hi' : ''}"><b>${esc(L(tp[0]))}</b><span>${esc(L(tp[1]))}</span>${also}</li>`;
+    }).join('');
     const tools = s.tools.map(x => `<li>${esc(L(x))}</li>`).join('');
     const applied = s.applied ? `
       <div class="stm-label">${lang === 'en' ? 'where I applied it' : 'onde apliquei'}</div>
