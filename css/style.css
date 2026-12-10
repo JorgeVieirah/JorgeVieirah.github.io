@@ -1371,10 +1371,10 @@ html.motion [data-m="zoom"].m-above:not(.m-in) { scale: .96; }
 .circuit-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease;
   -webkit-mask-image: radial-gradient(120% 90% at var(--cx, 50%) 50%, #000 25%, transparent 78%);
           mask-image: radial-gradient(120% 90% at var(--cx, 50%) 50%, #000 25%, transparent 78%); }
-.circuit-bg.on { opacity: .75; }
+.circuit-bg.on { opacity: .95; }
 [data-circuit="right"] .circuit-bg { --cx: 85%; }
 [data-circuit="left"] .circuit-bg { --cx: 10%; }
-[data-theme="light"] .circuit-bg.on { opacity: .45; }
+[data-theme="light"] .circuit-bg.on { opacity: .5; }
 
 /* estudos: sem a linha central e sem os pontos no desktop */
 @media (min-width: 861px) {
@@ -1383,4 +1383,94 @@ html.motion [data-m="zoom"].m-above:not(.m-in) { scale: .96; }
   [data-st="c"] .st-item, [data-st="c"] .st-item:nth-child(even) { padding-top: 0; }
   [data-st="c"] .st-item { margin-top: -40px; }
 }
-.studies .circuit-bg.on { opacity: .5; }
+.studies .circuit-bg.on, #projetos .circuit-bg.on { opacity: .55; }
+
+/* ============================================================
+   ESTUDOS — grafo: tópicos ligados ao nó de cada curso por fios
+   ============================================================ */
+.st-graph { list-style: none; margin: 0; padding: 0; }
+.st-node-row { position: relative; display: grid; grid-template-columns: 1fr 260px 1fr; gap: 0 70px; align-items: start; padding: 26px 0 8px; }
+.st-node-row + .st-node-row { margin-top: 26px; }
+.st-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.st-wires .w { fill: none; stroke: var(--green); stroke-width: 1.2; opacity: .5; stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) calc(var(--k) * 90ms + 250ms), opacity .4s; }
+.st-node-row.doing .st-wires .w { stroke: var(--amber); }
+.st-node-row.next .st-wires .w { stroke: var(--text-faint); stroke-dasharray: .015 .012; }
+.st-wires .w.ap { stroke: var(--violet); opacity: .7; transition-delay: .9s; }
+.st-wires .pkt { fill: var(--green); opacity: 0; transition: opacity .4s 1.2s; filter: drop-shadow(0 0 4px var(--green)); }
+.st-node-row.doing .st-wires .pkt { fill: var(--amber); filter: drop-shadow(0 0 4px var(--amber)); }
+.st-wires .pkt.ap { fill: var(--violet); filter: drop-shadow(0 0 4px var(--violet)); }
+.st-node-row.next .st-wires .pkt { display: none; }
+.st-node-row.on .st-wires .w { stroke-dashoffset: 0; }
+.st-node-row.next.on .st-wires .w { stroke-dashoffset: 0; }
+.st-node-row.on .st-wires .pkt { opacity: .9; }
+
+.st-side { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
+.st-side.l { align-items: flex-end; } .st-side.r { align-items: flex-start; }
+.st-graph .st-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+  font-family: var(--mono); font-size: 12px; color: var(--text); cursor: pointer;
+  background: color-mix(in srgb, var(--panel) 80%, transparent); border: 1px solid color-mix(in srgb, var(--green) 22%, transparent);
+  backdrop-filter: blur(4px); transition: border-color .2s, color .2s, box-shadow .2s, opacity .5s, translate .6s cubic-bezier(.2,.7,.2,1), filter .5s; }
+.st-graph .st-chip::before { content: none; }
+.st-graph .st-chip:hover { border-color: var(--green); color: var(--strong); box-shadow: 0 0 16px color-mix(in srgb, var(--green) 25%, transparent); }
+.st-side.l .st-chip { flex-direction: row-reverse; }
+.port { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); flex: 0 0 6px; }
+.st-node-row.doing .port { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.st-node-row.next .port { background: var(--text-faint); box-shadow: none; }
+
+.st-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.st-hub { position: relative; width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: none; margin-bottom: 10px; }
+.st-hub .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--green) 60%, transparent); animation: stSpin 18s linear infinite; }
+.st-hub .ring::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); }
+.st-hub .core { position: absolute; inset: 12px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--green) 22%, var(--panel)), var(--term-bg));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 50%, transparent), 0 0 24px color-mix(in srgb, var(--green) 30%, transparent); transition: box-shadow .3s; }
+.st-hub .core img { width: 30px; height: 30px; object-fit: contain; }
+.st-hub .core span { font-family: var(--mono); font-size: 15px; color: var(--green); }
+.st-hub:hover .core { box-shadow: 0 0 0 1px var(--green), 0 0 34px color-mix(in srgb, var(--green) 55%, transparent); }
+.st-node-row.doing .st-hub .ring { border-color: color-mix(in srgb, var(--amber) 70%, transparent); }
+.st-node-row.doing .st-hub .core { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 60%, transparent), 0 0 24px color-mix(in srgb, var(--amber) 30%, transparent); animation: stGlow 2.4s ease-in-out infinite; }
+.st-node-row.next .st-hub .ring { border-color: var(--text-faint); animation: none; }
+.st-node-row.next .st-hub .core { background: var(--term-bg); box-shadow: 0 0 0 1px var(--line); }
+.st-node-row.next .st-hub .core span { color: var(--text-faint); }
+@keyframes stSpin { to { transform: rotate(360deg); } }
+@keyframes stGlow { 50% { box-shadow: 0 0 0 1px var(--amber), 0 0 36px color-mix(in srgb, var(--amber) 45%, transparent); } }
+.st-graph .st-title { font-size: 15.5px; text-align: center; }
+.st-graph .st-title::after { content: none; }
+.st-graph .st-meta { justify-content: center; margin-top: 0; }
+.st-node-row.doing .st-state { color: var(--amber); } .st-node-row.next .st-state { color: var(--text-faint); }
+
+.st-applied-wrap { grid-column: 1 / -1; display: flex; justify-content: center; position: relative; z-index: 1; margin-top: 36px; min-height: 1px; }
+.st-graph .st-applied { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 999px; text-decoration: none;
+  border: 1px dashed color-mix(in srgb, var(--violet) 55%, transparent); background: color-mix(in srgb, var(--violet) 8%, var(--bg));
+  font-family: var(--mono); font-size: 12px; color: var(--text); transition: border-color .2s, box-shadow .2s, opacity .5s .9s, translate .6s .9s; }
+.st-graph .st-applied .port { background: var(--violet); box-shadow: 0 0 6px var(--violet); }
+.st-graph .st-applied small { color: var(--violet); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.st-graph .st-applied b { font-weight: 500; color: var(--strong); border: 0; }
+.st-graph .st-applied:hover { border-color: var(--violet); box-shadow: 0 0 18px color-mix(in srgb, var(--violet) 30%, transparent); }
+
+/* entrada/saída da linha: o nó acende, os fios saem dele e os tópicos aparecem na ponta */
+html.motion .st-node-row .st-center, html.motion .st-node-row .st-chip, html.motion .st-node-row .st-applied { opacity: 0; filter: blur(4px); }
+html.motion .st-node-row .st-center { scale: .85; transition: opacity .5s, scale .6s cubic-bezier(.3,1.5,.5,1), filter .5s; }
+html.motion .st-node-row .st-side.l .st-chip { translate: 30px 0; }
+html.motion .st-node-row .st-side.r .st-chip { translate: -30px 0; }
+html.motion .st-node-row .st-applied { translate: 0 -12px; }
+html.motion .st-node-row .st-chip { transition-delay: calc(var(--c) * 90ms + 650ms); }
+html.motion .st-node-row.on .st-center, html.motion .st-node-row.on .st-chip, html.motion .st-node-row.on .st-applied { opacity: 1; filter: none; scale: 1; translate: 0 0; }
+html.motion .st-node-row:not(.on) .st-chip, html.motion .st-node-row:not(.on) .st-applied { transition-delay: 0s; }
+html.motion .st-node-row:not(.on) .st-wires .w { transition-delay: 0s; transition-duration: .4s; }
+
+@media (max-width: 860px) {
+  .st-node-row { grid-template-columns: 1fr; gap: 12px; padding: 18px 0; }
+  .st-center { flex-direction: column; align-items: flex-start; text-align: left; order: 0; }
+  .st-graph .st-title { text-align: left; } .st-graph .st-meta { justify-content: flex-start; }
+  .st-hub { width: 60px; height: 60px; }
+  .st-side.l, .st-side.r { flex-direction: row; flex-wrap: wrap; align-items: flex-start; order: 1; }
+  .st-side.l .st-chip { flex-direction: row; }
+  .st-applied-wrap { justify-content: flex-start; margin-top: 4px; order: 2; }
+  html.motion .st-node-row .st-side.l .st-chip { translate: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-hub .ring, .st-node-row.doing .st-hub .core { animation: none; }
+  .st-wires .w { stroke-dashoffset: 0; transition: none; }
+}

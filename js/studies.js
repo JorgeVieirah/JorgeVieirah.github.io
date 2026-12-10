@@ -247,22 +247,27 @@
       : `${n} etapas · ${done} concluídas${doing ? ` · ${doing} em andamento` : ''}`;
 
     const rows = tr.stages.map((s, i) => {
-      const tags = s.topics.map((tp, k) => `<li><button class="st-chip" data-s="${i}" data-k="${k}">${esc(L(tp[0]))}</button></li>`).join('');
+      const half = Math.ceil(s.topics.length / 2);
+      const chip = (tp, k) => `<button class="st-chip" data-s="${i}" data-k="${k}" style="--c:${k}"><span class="port" aria-hidden="true"></span>${esc(L(tp[0]))}</button>`;
+      const left = s.topics.slice(0, half).map((tp, k) => chip(tp, k)).join('');
+      const right = s.topics.slice(half).map((tp, k) => chip(tp, k + half)).join('');
       const ext = s.applied && s.applied.href.startsWith('http') ? 'target="_blank" rel="noopener"' : '';
-      const applied = s.applied ? `<a class="st-applied" href="${s.applied.href}" ${ext}>↳ ${lang === 'en' ? 'applied in' : 'aplicado em'} <b>${esc(L(s.applied.label))}</b> <span class="arr">→</span></a>` : '';
-      const badge = s.badge ? `<img src="${s.badge}" alt="" loading="lazy">` : '';
+      const applied = s.applied ? `<a class="st-applied" href="${s.applied.href}" ${ext}><span class="port" aria-hidden="true"></span><small>${lang === 'en' ? 'applied in' : 'aplicado em'}</small><b>${esc(L(s.applied.label))}</b><span class="arr">→</span></a>` : '';
+      const core = s.badge ? `<img src="${s.badge}" alt="">` : `<span>${String(i + 1).padStart(2, '0')}</span>`;
       return `
-        <li class="st-item ${s.status}" style="--i:${i}">
-          <span class="st-dot" aria-hidden="true"></span>
-          <div class="st-line1">
-            <span class="st-hash">${HASH(s.id)}</span>
+        <li class="st-node-row ${s.status}" style="--i:${i}">
+          <svg class="st-wires" aria-hidden="true"></svg>
+          <div class="st-side l">${left}</div>
+          <div class="st-center">
+            <button class="st-hub" data-s="${i}" aria-label="${esc(L(s.title))}">
+              <span class="ring"></span><span class="core">${core}</span>
+            </button>
             <button class="st-title" data-s="${i}">${esc(L(s.title))}</button>
+            <div class="st-meta">${esc(L(s.issuer))} · ${esc(L(s.date))}</div>
             <span class="st-state"><i>${STATUS[s.status].mark}</i>${STATUS[s.status][lang]}</span>
           </div>
-          <div class="st-meta">${badge}${esc(L(s.issuer))} · ${esc(L(s.date))}</div>
-          <p class="st-desc">${esc(L(s.summary))}</p>
-          <ul class="st-tags">${tags}</ul>
-          ${applied}
+          <div class="st-side r">${right}</div>
+          <div class="st-applied-wrap">${applied}</div>
         </li>`;
     }).join('');
 
@@ -273,9 +278,80 @@
         <div class="st-bar"><i class="doing" style="--p2:${(done + doing) / n * 100}%"></i><i style="--p:${done / n * 100}%"></i></div>
         <div class="st-sum">${sum}</div>
       </div>
-      <ol class="st-map" style="--n:${n}">${rows}</ol>`;
-    panel.classList.remove('play'); void panel.offsetWidth; if (seen) panel.classList.add('play');
+      <ol class="st-graph">${rows}</ol>`;
+    requestAnimationFrame(() => { drawWires(); observeRows(); });
   }
+
+  /* ---------- fios: liga cada tópico (e o projeto aplicado) ao nó do curso ---------- */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function drawWires() {
+    const wide = window.matchMedia('(min-width: 861px)').matches;
+    panel.querySelectorAll('.st-node-row').forEach(row => {
+      const svg = row.querySelector('.st-wires');
+      svg.innerHTML = '';
+      if (!wide) { row.querySelectorAll('.st-side').forEach(sd => sd.style.marginTop = ''); return; }
+      // centraliza a pilha de tópicos na altura do nó, para os fios não cruzarem o texto
+      const hubEl = row.querySelector('.st-hub');
+      const hubMid = hubEl.offsetTop + hubEl.offsetHeight / 2;
+      row.querySelectorAll('.st-side').forEach(sd => { sd.style.marginTop = Math.round(hubMid - sd.offsetHeight / 2) + 'px'; });
+      const R = row.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+      const hub = row.querySelector('.st-hub').getBoundingClientRect();
+      const cx = hub.left + hub.width / 2 - R.left, cy = hub.top + hub.height / 2 - R.top, r = hub.width / 2 + 6;
+      const add = (d, cls, k) => {
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.setAttribute('class', cls);
+        p.style.setProperty('--k', k);
+        svg.appendChild(p);
+        // pacote de dados correndo pelo fio
+        const c = document.createElementNS(SVGNS, 'circle');
+        c.setAttribute('r', '2.2'); c.setAttribute('class', 'pkt ' + cls);
+        const m = document.createElementNS(SVGNS, 'animateMotion');
+        m.setAttribute('dur', (2.6 + Math.random() * 2.4).toFixed(2) + 's');
+        m.setAttribute('repeatCount', 'indefinite');
+        m.setAttribute('begin', (Math.random() * 3).toFixed(2) + 's');
+        m.setAttribute('path', d);
+        if (cls.includes('l')) m.setAttribute('keyPoints', '0;1'); 
+        m.setAttribute('keyTimes', '0;1'); m.setAttribute('calcMode', 'linear');
+        c.appendChild(m); svg.appendChild(c);
+      };
+      row.querySelectorAll('.st-side.l .st-chip').forEach((ch, k) => {
+        const b = ch.getBoundingClientRect();
+        const x1 = b.right - R.left, y1 = b.top + b.height / 2 - R.top;
+        const x2 = cx - r, y2 = cy, dx = (x2 - x1) * .55;
+        add(`M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`, 'w l', k);
+      });
+      row.querySelectorAll('.st-side.r .st-chip').forEach((ch, k) => {
+        const b = ch.getBoundingClientRect();
+        const x1 = b.left - R.left, y1 = b.top + b.height / 2 - R.top;
+        const x2 = cx + r, y2 = cy, dx = (x1 - x2) * .55;
+        add(`M${x2},${y2} C${x2 + dx},${y2} ${x1 - dx},${y1} ${x1},${y1}`, 'w r', k);
+      });
+      const ap = row.querySelector('.st-applied');
+      if (ap) {
+        const b = ap.getBoundingClientRect(), meta = row.querySelector('.st-state').getBoundingClientRect();
+        const x1 = cx, y1 = meta.bottom - R.top + 6, x2 = b.left + b.width / 2 - R.left, y2 = b.top - R.top;
+        add(`M${x1},${y1} C${x1},${y1 + (y2 - y1) * .6} ${x2},${y2 - (y2 - y1) * .6} ${x2},${y2}`, 'w ap', 0);
+      }
+    });
+  }
+
+  let rowIO = null;
+  function observeRows() {
+    if (rowIO) rowIO.disconnect();
+    const rows = panel.querySelectorAll('.st-node-row');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rows.forEach(r => r.classList.add('on')); return;
+    }
+    rowIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)),
+      { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
+    rows.forEach(r => rowIO.observe(r));
+  }
+  let wt;
+  window.addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(drawWires, 150); });
+  // imagens/fontes podem mudar o tamanho depois: redesenha
+  window.addEventListener('load', () => drawWires());
+  if (document.fonts) document.fonts.ready.then(() => drawWires());
 
   function renderAll() { renderStats(); renderTabs(); renderPanel(); if (!modal.hidden) renderModal(); }
 
@@ -337,7 +413,7 @@
     renderTabs(); renderPanel(); tabsEl.querySelector('.on').focus();
   });
   panel.addEventListener('click', e => {
-    const n = e.target.closest('.st-title, .st-chip'); if (!n) return;
+    const n = e.target.closest('.st-title, .st-chip, .st-hub'); if (!n) return;
     openModal(+n.dataset.s, n.dataset.k !== undefined ? +n.dataset.k : -1);
   });
   modal.addEventListener('click', e => {
@@ -354,14 +430,6 @@
   });
 
   // a sequência só começa quando a seção aparece na tela
-  let seen = false;
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => {
-      if (es.some(e => e.isIntersecting)) { seen = true; panel.classList.add('play'); io.disconnect(); }
-    }, { threshold: 0.15 });
-    io.observe(panel);
-  } else seen = true;
-
   document.addEventListener('langchange', e => { lang = e.detail === 'en' ? 'en' : 'pt'; renderAll(); });
   renderAll();
 })();

@@ -19,7 +19,7 @@
   let PAL = [];
   function readPalette() {
     const g = css('--green') || '#39ff7a', v = css('--violet') || '#b48cff';
-    PAL = [hex(g), hex(g), hex(g), hex(v)];
+    PAL = [hex(g), hex(g), hex(g), hex(v), [56, 214, 255]];
   }
   readPalette();
 
@@ -65,7 +65,7 @@
     return {
       x, y,
       type: kind < 0.42 ? 'fill' : kind < 0.8 ? 'box' : 'dot',
-      size: kind < 0.8 ? pick([6, 8, 10, 12, 14]) : 2,
+      size: kind < 0.8 ? pick([5, 7, 9, 11, 13, 16, 18]) : 2,
       col: pick(PAL),
       phase: rnd(0, Math.PI * 2), speed: rnd(0.4, 1.3),
       life: 0, max: rnd(5, 14), born: born ? rnd(0, 6) : 0
@@ -74,12 +74,12 @@
 
   function build(S) {
     const area = S.w * S.h;
-    const count = Math.max(18, Math.min(90, Math.round(area / 16000)));
+    const count = Math.max(28, Math.min(160, Math.round(area / 8500)));
     S.nodes = Array.from({ length: count }, () => newNode(S, true));
     S.traces = [];
     // trilhas ortogonais entre quadrados próximos
     S.nodes.forEach((a, i) => {
-      if (a.type === 'dot' || Math.random() > 0.55) return;
+      if (a.type === 'dot' || Math.random() > 0.8) return;
       let best = null, bd = 1e9;
       S.nodes.forEach((b, j) => {
         if (i === j) return;
@@ -110,7 +110,7 @@
     ctx.lineWidth = 1;
     S.traces.forEach(tr => {
       const [r, g, b] = tr.col;
-      ctx.strokeStyle = `rgba(${r},${g},${b},0.10)`;
+      ctx.strokeStyle = `rgba(${r},${g},${b},0.15)`;
       ctx.beginPath();
       ctx.moveTo(tr.a.x + .5, tr.a.y + .5);
       if (tr.horizFirst) ctx.lineTo(tr.b.x + .5, tr.a.y + .5); else ctx.lineTo(tr.a.x + .5, tr.b.y + .5);
@@ -146,7 +146,7 @@
     });
 
     // pacotes correndo pelas trilhas
-    if (S.traces.length && Math.random() < dt * 1.6) {
+    if (S.traces.length && Math.random() < dt * 4) {
       S.packets.push({ tr: pick(S.traces), t: 0, v: rnd(0.25, 0.6) });
     }
     S.packets = S.packets.filter(p => {
